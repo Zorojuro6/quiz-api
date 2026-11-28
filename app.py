@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -22,4 +22,19 @@ def sante():
 
 @app.route("/questions")
 def questions():
-    return jsonify(charger_questions())
+    publiques = []
+    for q in charger_questions():
+        publiques.append({"texte": q["texte"], "choix": q["choix"]})
+    return jsonify(publiques)
+
+@app.route("/reponse", methods=["POST"])
+def reponse():
+    donnees = request.get_json(silent=True)
+    if donnees is None or "question" not in donnees or "choix" not in donnees:
+        return jsonify({"erreur": "corps JSON invalide"}), 400
+    toutes = charger_questions()
+    numero = donnees["question"]
+    if not isinstance(numero, int) or not 0 <= numero < len(toutes):
+        return jsonify({"erreur": "question inconnue"}), 404
+    bonne = toutes[numero]["bonne"]
+    return jsonify({"correct": donnees["choix"] == bonne, "bonne": bonne}) 
