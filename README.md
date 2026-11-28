@@ -93,9 +93,8 @@ Format de `questions.json` : chaque question a un `texte`, une liste de `choix` 
 
 ## Limites connues
 
-- Serveur de développement uniquement : il n'est pas prévu pour un usage réel sur Internet
-- L'API n'est pas en ligne : elle ne tourne que sur l'ordinateur local
-- Le CORS n'autorise que le quiz lancé en local (ports 5500) : une autre adresse sera refusée par le navigateur
+- Sur Render, l'API tourne avec gunicorn ; flask run ne sert qu'en local
+- Sur l'offre gratuite, le service est mis en veille après un temps d'inactivité, donc la première requête peut prendre environ une minute.
 - Les questions sont lues dans le fichier à chaque requête, et les numéros dépendent de leur ordre : changer l'ordre dans `questions.json` change les numéros
 - Les tests supposent que la bonne réponse de la première question est la position 1 : modifier `questions.json` peut les faire échouer
 - Pas d'authentification, et pas de limite du nombre de requêtes
@@ -103,6 +102,5 @@ Format de `questions.json` : chaque question a un `texte`, une liste de `choix` 
 
 ## Améliorations possibles
 
-- Mettre l'API en ligne et l'utiliser avec le quiz publié
 - Stocker les questions dans une base de données
 - Ajouter un score par joueur
