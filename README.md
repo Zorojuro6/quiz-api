@@ -66,6 +66,19 @@ py -m pytest
 
 Les tests utilisent le client de test de Flask : il n'est pas nécessaire de lancer le serveur.
 
+## Déploiement
+
+L'API est hébergée sur Render (offre gratuite) : 
+
+Réglages du service :
+
+- Build Command : `pip install -r requirements.txt`
+- Start Command : `gunicorn app:app`
+
+`gunicorn` ne fonctionne pas sous Windows : en local, on utilise `flask run` (voir Utilisation).
+
+Le CORS autorise le quiz local (ports 5500) et le site publié `https://zorojuro6.github.io`.
+
 ## Structure
 
 ```

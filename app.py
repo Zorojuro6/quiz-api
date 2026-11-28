@@ -5,7 +5,14 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app, origins=["http://127.0.0.1:5500", "http://localhost:5500"])
+CORS(
+    app,
+    origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://zorojuro6.github.io",
+    ],
+)
 DOSSIER = Path(__file__).parent
 
 def charger_questions():
