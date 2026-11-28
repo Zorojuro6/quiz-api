@@ -68,7 +68,7 @@ Les tests utilisent le client de test de Flask : il n'est pas nécessaire de lan
 
 ## Déploiement
 
-L'API est hébergée sur Render (offre gratuite) : 
+L'API est hébergée sur Render (offre gratuite) : https://quiz-api-zmqj.onrender.com/
 
 Réglages du service :
 
