@@ -1,21 +1,25 @@
-# API du quiz
+[Français](README.fr.md) | English
 
-Petite API en Python (Flask) qui fournit les questions d'un quiz et corrige les réponses. Le serveur est le seul à connaître les bonnes réponses : elles ne sont révélées qu'après que le joueur a répondu.
+# Quiz API
 
-Elle est utilisée par le [quiz](https://github.com/Zorojuro6/quiz) (branche `api-locale`).
+A small Python (Flask) API that serves the questions of a quiz and checks the answers. The server is the only one that knows the correct answers: they are only revealed after the player has answered.
 
-## Fonctionnalités
+It is used by the [quiz](https://github.com/Zorojuro6/quiz) ([live demo](https://zorojuro6.github.io/quiz/), interface in French).
 
-- `GET /questions` : la liste des questions, **sans** la bonne réponse
-- `POST /reponse` : corrige une réponse et renvoie la bonne
-- `GET /sante` : vérifie que le serveur tourne
-- Validation du corps de la requête, avec les codes HTTP 400 et 404
-- CORS limité au quiz local (`127.0.0.1:5500` et `localhost:5500`)
-- Tests automatiques avec pytest
+## Features
+
+- `GET /questions`: the list of questions, **without** the correct answer
+- `POST /reponse`: checks an answer and returns the correct one
+- `GET /sante`: health check (is the server running?)
+- Request body validation, with HTTP status codes 400 and 404
+- CORS restricted to the quiz: the local one (`127.0.0.1:5500` and `localhost:5500`) and the published site
+- Automated tests with pytest
+
+The routes and the JSON field names are in French (`reponse`, `sante`, `texte`, `choix`, `bonne`) because the project was written in French.
 
 ## Installation
 
-Python 3 est nécessaire. Sous Windows (Git Bash) :
+Python 3 is required. On Windows (Git Bash):
 
 ```
 git clone https://github.com/Zorojuro6/quiz-api.git
@@ -25,34 +29,34 @@ source .venv/Scripts/activate
 py -m pip install -r requirements.txt
 ```
 
-## Utilisation
+## Usage
 
-Lancer le serveur, avec `(.venv)` actif dans l'invite :
+Start the server, with `(.venv)` active in the prompt:
 
 ```
 py -m flask --app app run --debug
 ```
 
-L'API répond sur `http://127.0.0.1:5000`. Arrêt avec `Ctrl+C`.
+The API listens on `http://127.0.0.1:5000`. Stop it with `Ctrl+C`.
 
 ### Routes
 
-| Méthode | Adresse | Corps de la requête | Réponse |
+| Method | Path | Request body | Response |
 |---|---|---|---|
-| GET | `/` | aucun | texte « API du quiz » |
-| GET | `/sante` | aucun | `{"status": "ok"}` |
-| GET | `/questions` | aucun | liste de `{"texte", "choix"}` |
+| GET | `/` | none | the text "API du quiz" |
+| GET | `/sante` | none | `{"status": "ok"}` |
+| GET | `/questions` | none | a list of `{"texte", "choix"}` |
 | POST | `/reponse` | `{"question": 0, "choix": 1}` | `{"correct": true, "bonne": 1}` |
 
-`question` est la position de la question dans la liste (à partir de 0), `choix` la position de la réponse choisie.
+`question` is the position of the question in the list (starting at 0), and `choix` is the position of the chosen answer.
 
-Codes d'erreur de `POST /reponse` :
+Error codes of `POST /reponse`:
 
-- `400` : corps absent ou invalide (ce n'est pas du JSON, ou il manque `question` ou `choix`)
-- `404` : numéro de question inconnu, ou qui n'est pas un nombre entier
-- `405` : méthode non autorisée (un GET sur cette adresse, par exemple)
+- `400`: missing or invalid body (not valid JSON, or `question` or `choix` is missing)
+- `404`: unknown question number, or a number that is not an integer
+- `405`: method not allowed (a GET on this path, for example)
 
-### Exemple
+### Example
 
 ```
 curl -i -X POST http://127.0.0.1:5000/reponse -H "Content-Type: application/json" -d '{"question": 0, "choix": 1}'
@@ -64,43 +68,43 @@ curl -i -X POST http://127.0.0.1:5000/reponse -H "Content-Type: application/json
 py -m pytest
 ```
 
-Les tests utilisent le client de test de Flask : il n'est pas nécessaire de lancer le serveur.
+The tests use Flask's test client: there is no need to start the server.
 
-## Déploiement
+## Deployment
 
-L'API est hébergée sur Render (offre gratuite) : https://quiz-api-zmqj.onrender.com/
+The API is hosted on Render (free plan): https://quiz-api-zmqj.onrender.com/
 
-Réglages du service :
+Service settings:
 
-- Build Command : `pip install -r requirements.txt`
-- Start Command : `gunicorn app:app`
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app`
 
-`gunicorn` ne fonctionne pas sous Windows : en local, on utilise `flask run` (voir Utilisation).
+`gunicorn` does not run on Windows: locally, use `flask run` (see Usage).
 
-Le CORS autorise le quiz local (ports 5500) et le site publié `https://zorojuro6.github.io`.
+CORS allows the local quiz (port 5500) and the published site `https://zorojuro6.github.io`.
 
-## Structure
+## Project structure
 
 ```
 quiz-api/
-├── app.py             # l'application Flask et ses routes
-├── questions.json     # les questions et leurs bonnes réponses
-├── test_app.py        # les tests pytest
-└── requirements.txt   # les paquets à installer
+├── app.py             # the Flask application and its routes
+├── questions.json     # the questions and their correct answers
+├── test_app.py        # the pytest tests
+└── requirements.txt   # the packages to install
 ```
 
-Format de `questions.json` : chaque question a un `texte`, une liste de `choix` et `bonne`, la position de la bonne réponse (à partir de 0).
+Format of `questions.json`: each question has a `texte`, a list of `choix`, and `bonne`, the position of the correct answer (starting at 0).
 
-## Limites connues
+## Known limitations
 
-- Sur Render, l'API tourne avec gunicorn ; flask run ne sert qu'en local
-- Sur l'offre gratuite, le service est mis en veille après un temps d'inactivité, donc la première requête peut prendre environ une minute.
-- Les questions sont lues dans le fichier à chaque requête, et les numéros dépendent de leur ordre : changer l'ordre dans `questions.json` change les numéros
-- Les tests supposent que la bonne réponse de la première question est la position 1 : modifier `questions.json` peut les faire échouer
-- Pas d'authentification, et pas de limite du nombre de requêtes
-- Testé uniquement sous Windows
+- On Render, the API runs with gunicorn; `flask run` is only for local use
+- On the free plan, the service goes to sleep after a period of inactivity, so the first request can take about a minute
+- The questions are read from the file on every request, and the question numbers depend on their order: changing the order in `questions.json` changes the numbers
+- The tests assume that the correct answer to the first question is position 1: editing `questions.json` can make them fail
+- No authentication and no rate limiting
+- Tested on Windows only
 
-## Améliorations possibles
+## Possible improvements
 
-- Stocker les questions dans une base de données
-- Ajouter un score par joueur
+- Store the questions in a database
+- Add a score per player
